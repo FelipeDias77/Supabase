@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title>Lista de Tarefas Supabase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis de Cores */
+        :root {
+            --primary-color: #4A90E2; 
+            --secondary-color: #50E3C2; 
+            --text-color: #333;
+            --bg-color: #f4f7f9;
+            --card-bg: #fff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 8px;
+        }
+
+        /* Estilos Gerais */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px; 
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Formulário de Inserção */
+        .add-task {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #t {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: var(--radius);
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #t:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        #add {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        #add:hover:not(:disabled) {
+            background-color: #3b74b9;
+        }
+
+        #add:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Lista de Tarefas */
+        #list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #list li {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        
+        #list li:first-child {
+            border-top: 1px solid #eee;
+        }
+
+        #list li:hover {
+            background-color: #fcfcfc;
+        }
+
+        .task-title {
+            font-weight: 400;
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+
+        /* Estilos para Status */
+        .task-status {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            margin-right: 15px; 
+        }
+
+        .status-complete {
+            color: #0d8366;
+            background-color: #50e3c230;
+        }
+
+        .status-pending {
+            color: #d0021b;
+            background-color: #ffcccc;
+        }
+
+        /* Estilos dos Botões de Ação (Editar/Concluir/Excluir) */
+        #list li > div {
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-toggle, .btn-delete, .btn-edit {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-toggle {
+            background-color: var(--secondary-color); 
+            color: var(--text-color);
+        }
+
+        .btn-toggle:hover {
+            background-color: #3fe0b5;
+        }
+        
+        .btn-edit {
+            background-color: #f0f0f0; 
+            color: var(--text-color);
+            border: 1px solid #ccc;
+        }
+
+        .btn-edit:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-delete {
+            background-color: #f44336; 
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #d32f2f;
+        }
+        
+        /* Estilos Responsivos */
+        @media (max-width: 600px) {
+            #list li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            #list li > div {
+                margin-top: 10px;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            .task-title {
+                margin-right: 0;
+            }
+            .add-task {
+                flex-direction: column;
+            }
+            #add {
+                width: 100%;
+            }
+            .container {
+                padding: 15px;
+            }
+            .btn-toggle, .btn-delete, .btn-edit {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Lista de Tarefas</h1>
+        
+        <div class="add-task">
+            <input id="t" placeholder="Digite o título da nova tarefa...">
+            <button id="add">Adicionar Tarefa</button>
+        </div>
+        
+        <ul id="list">
+            <li>Carregando tarefas...</li>
+        </ul>
+    </div>
+
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = "https://zhemusgnccjnynlgcfgk.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoZW11c2duY2NqbnlubGdjZmdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwNzYzNjksImV4cCI6MjA3ODY1MjM2OX0.yPk1CIFd62kFfw1gbO__rwlCI74GBNpdtnc1Iz5Pu9E"; 
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const listElement = document.getElementById('list');
+        const inputElement = document.getElementById('t');
+        const addButton = document.getElementById('add');
+
+        /**
+         * Alterna o status (is_complete) de uma tarefa (UPDATE).
+         */
+        async function toggleComplete(id, currentStatus) {
+            const { error } = await supabase
+                .from('todos')
+                .update({ is_complete: !currentStatus })
+                .eq('id', id);
+
+            if (error) {
+                console.error('Erro ao atualizar status:', error);
+                alert(`Erro ao atualizar: ${error.message}`);
+            }
+            carregar();
+        }
+
+        /**
+         * Exclui uma tarefa (DELETE).
+         */
+        async function deleteTask(id) {
+            if (!confirm('Tem certeza que deseja excluir esta tarefa?')) return;
+            
+            const { error } = await supabase
+                .from('todos')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                console.error('Erro ao excluir:', error);
+                alert(`Erro ao excluir: ${error.message}`);
+            }
+            carregar();
+        }
+        
+        /**
+         * Renomeia o título de uma tarefa (UPDATE).
+         */
+        async function editTaskTitle(id, currentTitle) {
+            const newTitle = prompt("Digite o novo título da tarefa:", currentTitle);
+            
+            if (!newTitle || newTitle.trim() === currentTitle) {
+                return; 
+            }
+            
+            if (!newTitle.trim()) {
+                alert("O título não pode ser vazio!");
+                return;
+            }
+
+            const { error } = await supabase
+                .from('todos')
+                .update({ title: newTitle.trim() })
+                .eq('id', id);
+
+            if (error) {
+                console.error('Erro ao renomear:', error);
+                alert(`Erro ao renomear: ${error.message}`);
+            }
+            carregar();
+        }
+
+        /**
+         * Carrega as tarefas do Supabase e as exibe (READ).
+         */
+        async function carregar(){
+            listElement.innerHTML = '<li><span class="task-title">Aguarde, buscando dados...</span></li>';
+            
+            const { data, error } = await supabase
+                .from('todos')
+                .select('id, title, is_complete') 
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Erro ao carregar:', error);
+                listElement.innerHTML = `<li style="color: red;"><span class="task-title">❌ Erro: ${error.message}</span></li>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                listElement.innerHTML = '<li><span class="task-title" style="color: #999;">🎉 Nenhuma tarefa por aqui! Adicione uma nova.</span></li>';
+                return;
+            }
+
+            listElement.innerHTML = data
+                .map(i => {
+                    const statusClass = i.is_complete ? 'status-complete' : 'status-pending';
+                    const statusText = i.is_complete ? '✅ Concluída' : '⬜ Pendente';
+                    
+                    // Adiciona botões EDITAR, CONCLUIR/REFAZER e EXCLUIR
+                    return `
+                        <li data-id="${i.id}" class="${i.is_complete ? 'complete' : ''}">
+                            <span class="task-title">${i.title}</span>
+                            <div>
+                                <span class="task-status ${statusClass}">${statusText}</span>
+                                <button onclick="editTaskTitle('${i.id}', '${i.title.replace(/'/g, "\\'")}')" class="btn-edit">
+                                    ✏️ Editar
+                                </button>
+                                <button onclick="toggleComplete('${i.id}', ${i.is_complete})" class="btn-toggle">
+                                    ${i.is_complete ? 'Refazer' : 'Concluir'}
+                                </button>
+                                <button onclick="deleteTask('${i.id}')" class="btn-delete">Excluir</button>
+                            </div>
+                        </li>
+                    `;
+                })
+                .join('');
+        }
+
+        /**
+         * Adiciona uma nova tarefa ao Supabase (CREATE).
+         */
+        async function adicionar(){
+            const title = inputElement.value.trim();
+            if(!title) {
+                inputElement.focus();
+                return;
+            }
+
+            addButton.disabled = true;
+            addButton.textContent = 'Adicionando...';
+            
+            const { error } = await supabase
+                .from('todos')
+                .insert({ title });
+
+            addButton.disabled = false;
+            addButton.textContent = 'Adicionar Tarefa';
+
+            if (error) {
+                console.error('Erro ao adicionar:', error);
+                alert(`Erro ao adicionar: ${error.message}`);
+                return;
+            }
+
+            inputElement.value = '';
+            carregar();
+        }
+
+        // Associa a função adicionar ao clique do botão
+        addButton.onclick = adicionar;
+        
+        // Permite adicionar pressionando Enter
+        inputElement.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                adicionar();
+            }
+        });
+
+        // Torna as funções globais para serem acessadas pelos botões onclick
+        window.toggleComplete = toggleComplete;
+        window.deleteTask = deleteTask;
+        window.editTaskTitle = editTaskTitle; 
+
+        // Inicia o carregamento das tarefas
+        carregar();
+    </script>
+</body>
+</html>
